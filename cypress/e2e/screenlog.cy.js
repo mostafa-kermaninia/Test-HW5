@@ -1,12 +1,74 @@
 describe('ScreenLog main user journey', () => {
-    it.skip('registers, logs in, searches, views details, and updates a watchlist item', () => {
-        // TODO: implement the main user journey against the running Spring Boot application.
-        // Suggested steps:
-        // 1. Register a new user with a unique email address.
-        // 2. Log out and log in with the newly created credentials.
-        // 3. Search for a known title such as Arrival.
-        // 4. Open the title details and verify the asynchronous details are displayed.
-        // 5. Add the title to the watchlist.
-        // 6. Change its status to COMPLETED and verify the saved value.
+    it('registers, logs in, searches, views details, and saves a watch status', () => {
+        const name = 'ScreenLog Viewer';
+        const email = `viewer-${crypto.randomUUID()}@example.com`;
+        const password = 'TestWatchlist123!';
+        const arrivalCard = '[data-cy="movie-card"][data-title-id="arrival"]';
+        const arrivalItem = '[data-cy="watchlist-item"][data-title-id="arrival"]';
+        const statusSelect = '[data-cy="status-select"]';
+        const synopsis = 'A linguist works with the military to communicate with mysterious visitors.';
+
+        cy.visit('/register');
+        cy.get('[data-cy="register-form"]').within(() => {
+            cy.get('[data-cy="name-input"]').type(name);
+            cy.get('[data-cy="email-input"]').type(email);
+            cy.get('[data-cy="password-input"]').type(password, { log: false });
+            cy.get('[data-cy="register-submit"]').click();
+        });
+        cy.location('pathname').should('equal', '/catalog');
+        cy.contains('[role="status"]', 'Your account is ready.').should('be.visible');
+
+        cy.get('[data-cy="logout-button"]').click();
+        cy.location('pathname').should('equal', '/login');
+        cy.get('[data-cy="logout-button"]').should('not.exist');
+        cy.get('[data-cy="login-form"]').within(() => {
+            cy.get('[data-cy="email-input"]').type(email);
+            cy.get('[data-cy="password-input"]').type(password, { log: false });
+            cy.get('[data-cy="login-submit"]').click();
+        });
+        cy.location('pathname').should('equal', '/catalog');
+        cy.contains(`Hi, ${name}`).should('be.visible');
+        cy.get('[data-cy="logout-button"]').should('be.visible');
+
+        cy.get('[data-cy="movie-card"]').should('have.length.greaterThan', 1);
+        cy.get('[data-cy="search-input"]').type('Arrival');
+        cy.get('[data-cy="search-submit"]').click();
+        cy.location('search').should((search) => {
+            expect(new URLSearchParams(search).get('q')).to.equal('Arrival');
+        });
+        cy.get('[data-cy="movie-card"]').should('have.length', 1);
+        cy.get(arrivalCard).should('be.visible').and('contain.text', 'Arrival');
+
+        // Observe the response from Spring Boot without replacing it.
+        cy.intercept('GET', '/api/titles/arrival').as('arrivalDetails');
+        cy.get(arrivalCard).find('[data-cy="details-button"]').click();
+        cy.wait('@arrivalDetails').its('response').should(({ statusCode, body }) => {
+            expect(statusCode).to.equal(200);
+            expect(body).to.include({ id: 'arrival', title: 'Arrival', releaseYear: 2016, synopsis });
+        });
+        cy.get('[data-cy="details-dialog"]').should('be.visible').within(() => {
+            cy.get('[data-cy="dialog-title"]').should('have.text', 'Arrival');
+            cy.get('[data-cy="dialog-synopsis"]').should('have.text', synopsis);
+            cy.get('[data-cy="dialog-creator"]').should('contain.text', 'Denis Villeneuve');
+            cy.get('[data-cy="dialog-close"]').click();
+        });
+        cy.get('[data-cy="details-dialog"]').should('not.be.visible');
+
+        cy.get(arrivalCard).find('[data-cy="add-watchlist-button"]').click();
+        cy.contains('[role="status"]', 'Added to your watchlist.').should('be.visible');
+        cy.get(arrivalCard).find('[data-cy="add-watchlist-button"]').should('be.disabled');
+        cy.get('[data-cy="watchlist-link"]').click();
+        cy.location('pathname').should('equal', '/watchlist');
+        cy.get(arrivalItem).should('be.visible').and('contain.text', 'Arrival');
+        cy.get(arrivalItem).find(statusSelect)
+            .should('have.value', 'PLAN_TO_WATCH')
+            .select('Completed');
+        cy.get(arrivalItem).find('[data-cy="save-status-button"]').click();
+        cy.contains('[role="status"]', 'Watch status updated.').should('be.visible');
+        cy.get(arrivalItem).find(statusSelect).should('have.value', 'COMPLETED');
+
+        cy.reload();
+        cy.get(arrivalItem).find(statusSelect).should('have.value', 'COMPLETED');
+        cy.get(arrivalItem).find(`${statusSelect} option:selected`).should('have.text', 'Completed');
     });
 });

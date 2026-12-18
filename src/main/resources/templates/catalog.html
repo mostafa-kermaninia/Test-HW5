@@ -70,13 +70,13 @@
     </section>
 </main>
 
-<dialog id="movie-dialog" class="movie-dialog" aria-labelledby="dialog-title">
+<dialog id="movie-dialog" class="movie-dialog" aria-labelledby="dialog-title" data-cy="details-dialog">
     <button class="dialog-close" type="button" aria-label="Close details" data-cy="dialog-close">×</button>
     <p class="eyebrow">QUICK VIEW</p>
     <h2 id="dialog-title" data-cy="dialog-title">Movie title</h2>
     <p id="dialog-meta" class="movie-meta"></p>
-    <p id="dialog-synopsis" class="dialog-synopsis"></p>
-    <p id="dialog-director" class="muted"></p>
+    <p id="dialog-synopsis" class="dialog-synopsis" data-cy="dialog-synopsis"></p>
+    <p id="dialog-director" class="muted" data-cy="dialog-creator"></p>
     <p id="dialog-error" class="form-error" role="alert"></p>
 </dialog>
 </body>
