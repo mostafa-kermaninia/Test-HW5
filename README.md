@@ -11,6 +11,8 @@ The main application is a **single Spring Boot project**: Spring MVC handles HTT
 All application data is stored in Java collections in memory. There is **no database, JPA, Docker, or external movie API dependency**. Users and watchlist entries disappear when the application is restarted.
 
 - [Final report in Persian, with test output and browser screenshots](report.pdf)
+- [Step-by-step rehearsal and submission guide in Persian](docs/DELIVERY.fa.md)
+- [Recorded command output for an offline demo](docs/DEMO_RESULTS.txt)
 - [Persian guide for the oral review](docs/ORAL_DEFENSE.fa.md)
 
 ## Requirements
@@ -74,6 +76,9 @@ Install dependencies once from the project root:
 npm ci
 ```
 
+The assignment's `npm install` command works as well. The lockfile is included
+for repeatable installs with `npm ci`.
+
 Run all Jest tests:
 
 ```bash
@@ -97,6 +102,8 @@ tests inject a Jest mock for `fetch` and check request details and failure
 handling. The React tests interact with `js/react/LoginForm.jsx` by label and
 role. Jest generated and compares the
 [stored snapshot](js-tests/react/__snapshots__/LoginForm.snapshot.test.jsx.snap).
+To intentionally regenerate the snapshot in a rehearsal checkout, run
+`npm run test:react -- -u` and then rerun the tests without `-u`.
 
 ## Cypress E2E test
 

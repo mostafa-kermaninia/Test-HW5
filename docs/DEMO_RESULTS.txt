@@ -1,0 +1,88 @@
+ScreenLog | defense rehearsal with a clean GitHub checkout
+Date: 2026-12-18   Java: 21.0.6   Node: 24.13.1   npm: 11.4.1   Cypress: 16.5.1
+Code tested: cf8bf7b, with snapshot LF normalization rechecked at ba7f5f7.
+These are selected excerpts from the actual runs. Windows npm commands ran through npm.cmd.
+
+$ .\mvnw.cmd test   [05d1460, expected baseline failure]
+[ERROR] Tests run: 4, Failures: 4, Errors: 0, Skipped: 0
+[ERROR] BUILD FAILURE
+
+$ .\mvnw.cmd test   [clean final code]
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+$ .\mvnw.cmd clean verify
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+$ ./mvnw test   [Git Bash on Windows]
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+$ npm install
+added 624 packages, and audited 625 packages in 38s
+19 vulnerabilities (1 low, 18 moderate)
+
+$ npm ci
+added 624 packages, and audited 625 packages in 32s
+19 vulnerabilities (1 low, 18 moderate)
+
+$ npm audit --omit=dev
+found 0 vulnerabilities
+
+$ npm test
+Test Suites: 4 passed, 4 total
+Tests:       38 passed, 38 total
+Snapshots:   1 passed, 1 total
+
+$ npm run test:unit
+Test Suites: 2 passed, 2 total
+Tests:       32 passed, 32 total
+Snapshots:   0 total
+
+$ npm run test:react
+Test Suites: 2 passed, 2 total
+Tests:       6 passed, 6 total
+Snapshots:   1 passed, 1 total
+
+$ npm run test:react -- -u   [generated in the isolated checkout]
+Test Suites: 2 passed, 2 total
+Tests:       6 passed, 6 total
+Snapshots:   1 written, 1 total
+Freshly generated snapshot matches the checkout byte for byte.
+
+$ npm run test:react   [verified the regenerated snapshot without -u]
+Test Suites: 2 passed, 2 total
+Tests:       6 passed, 6 total
+Snapshots:   1 passed, 1 total
+
+$ .\mvnw.cmd spring-boot:run
+Tomcat started on port 8080 (http) with context path '/'
+Started ScreenLogApplication in 1.401 seconds (process running for 1.726)
+
+$ curl.exe -fsS -w "\nHTTP %{http_code}\n" http://localhost:8080/api/internal/catalog-size
+14
+HTTP 200
+
+$ curl.exe -fsS -w "\nHTTP %{http_code}\n" http://localhost:8080/api/titles/arrival
+{"id":"arrival","title":"Arrival","contentType":"Movie","genre":"Sci-Fi","releaseYear":2016,"runtimeMinutes":116,"rating":7.9,"creator":"Denis Villeneuve","synopsis":"A linguist works with the military to communicate with mysterious visitors."}
+HTTP 200
+
+$ npm run test:e2e   [headless Electron]
+PASS serves the total count from the catalog metrics endpoint (125ms)
+PASS registers, logs in, searches, views details, and saves a watch status (3381ms)
+2 passing (4s)
+
+$ npm run test:e2e:open   [E2E Testing / Chrome / screenlog.cy.js]
+Passed:2
+Failed:--
+Pending:--
+serves the total count from the catalog metrics endpoint passed
+registers, logs in, searches, views details, and saves a watch status passed
+Watch status Value: Completed ID: status-arrival
+
+$ ./mvnw spring-boot:run   [Git Bash on Windows]
+Tomcat started on port 8080 (http) with context path '/'
+Started ScreenLogApplication in 1.399 seconds (process running for 1.686)
+14
+HTTP 200
