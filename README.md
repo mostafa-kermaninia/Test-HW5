@@ -10,7 +10,7 @@ The main application is a **single Spring Boot project**: Spring MVC handles HTT
 
 All application data is stored in Java collections in memory. There is **no database, JPA, Docker, or external movie API dependency**. Users and watchlist entries disappear when the application is restarted.
 
-- [Final report in Persian](report.pdf)
+- [Final report in Persian, with test output and browser screenshots](report.pdf)
 - [Persian guide for the oral review](docs/ORAL_DEFENSE.fa.md)
 
 ## Requirements
@@ -116,8 +116,9 @@ npm run test:e2e:open
 
 Cypress expects the application at `http://localhost:8080`. The
 [E2E spec](cypress/e2e/screenlog.cy.js) uses a fresh account, observes the real
-title API response, and verifies that the `COMPLETED` status survives a page
-reload.
+title API response, checks the details rendered in Quick View, and verifies
+that the `COMPLETED` status survives a page reload. A separate check verifies
+that the catalog metrics route still returns the seeded count of 14.
 
 If Cypress reports `bad option: --smoke-test` and your shell sets
 `ELECTRON_RUN_AS_NODE`, unset that variable in the shell before starting Cypress.
@@ -130,7 +131,7 @@ If Cypress reports `bad option: --smoke-test` and your shell sets
 | Jest unit tests | 32 |
 | React Testing Library | 5 |
 | Jest snapshot | 1 |
-| Cypress against Spring Boot | 1 |
+| Cypress against Spring Boot | 2 |
 
 ## Application workflow
 
@@ -150,7 +151,7 @@ src/main/java/com/example/screenlog/
   domain/model/       Domain records and enums
   repository/         Repository interfaces + in-memory implementations
   service/            Authentication, catalog, and watchlist logic
-  web/controller/     Thymeleaf MVC controllers + one JSON API controller
+  web/controller/     Thymeleaf MVC controllers and JSON endpoints
 
 src/main/resources/
   templates/          Thymeleaf pages
