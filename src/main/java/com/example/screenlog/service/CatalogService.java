@@ -15,6 +15,10 @@ public class CatalogService {
         this.titleRepository = titleRepository;
     }
 
+    public int catalogSize() {
+        return titleRepository.findAll().size();
+    }
+
     public List<MediaTitle> search(String query, String genre) {
         String normalizedQuery = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
         String normalizedGenre = genre == null ? "" : genre.trim();
