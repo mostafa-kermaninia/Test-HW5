@@ -1,3 +1,10 @@
+function expectPage(path) {
+    cy.location('pathname').should((pathname) => {
+        // Tomcat can append a session parameter to the first redirect.
+        expect(pathname.replace(/;jsessionid=[^/;]+$/, '')).to.equal(path);
+    });
+}
+
 describe('ScreenLog main user journey', () => {
     it('registers, logs in, searches, views details, and saves a watch status', () => {
         const name = 'ScreenLog Viewer';
@@ -15,18 +22,18 @@ describe('ScreenLog main user journey', () => {
             cy.get('[data-cy="password-input"]').type(password, { log: false });
             cy.get('[data-cy="register-submit"]').click();
         });
-        cy.location('pathname').should('equal', '/catalog');
+        expectPage('/catalog');
         cy.contains('[role="status"]', 'Your account is ready.').should('be.visible');
 
         cy.get('[data-cy="logout-button"]').click();
-        cy.location('pathname').should('equal', '/login');
+        expectPage('/login');
         cy.get('[data-cy="logout-button"]').should('not.exist');
         cy.get('[data-cy="login-form"]').within(() => {
             cy.get('[data-cy="email-input"]').type(email);
             cy.get('[data-cy="password-input"]').type(password, { log: false });
             cy.get('[data-cy="login-submit"]').click();
         });
-        cy.location('pathname').should('equal', '/catalog');
+        expectPage('/catalog');
         cy.contains(`Hi, ${name}`).should('be.visible');
         cy.get('[data-cy="logout-button"]').should('be.visible');
 
@@ -58,7 +65,7 @@ describe('ScreenLog main user journey', () => {
         cy.contains('[role="status"]', 'Added to your watchlist.').should('be.visible');
         cy.get(arrivalCard).find('[data-cy="add-watchlist-button"]').should('be.disabled');
         cy.get('[data-cy="watchlist-link"]').click();
-        cy.location('pathname').should('equal', '/watchlist');
+        expectPage('/watchlist');
         cy.get(arrivalItem).should('be.visible').and('contain.text', 'Arrival');
         cy.get(arrivalItem).find(statusSelect)
             .should('have.value', 'PLAN_TO_WATCH')
