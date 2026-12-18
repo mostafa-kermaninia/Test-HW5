@@ -1,3 +1,4 @@
 # Auto detect text files and perform LF normalization
 * text=auto
 /mvnw text eol=lf
+/js-tests/react/__snapshots__/*.snap text eol=lf
