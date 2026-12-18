@@ -3,42 +3,60 @@ package com.example.screenlog.architecture;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Starter file for the Architecture Testing part of the assignment.
- * Remove @Disabled after implementing the architecture rules.
- */
-@Disabled("TODO: implement the ArchUnit rules, then remove this annotation")
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noFields;
+import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
+
 class ArchitectureTest {
-    private JavaClasses applicationClasses() {
-        return new ClassFileImporter()
-                .withImportOption(new ImportOption.DoNotIncludeTests())
-                .importPackages("com.example.screenlog");
-    }
+    private static final String BASE_PACKAGE = "com.example.screenlog";
+    private static final String CONTROLLERS = BASE_PACKAGE + ".web.controller..";
+    private static final String SERVICES = BASE_PACKAGE + ".service..";
+    private static final String REPOSITORIES = BASE_PACKAGE + ".repository..";
+    private static final String DOMAIN = BASE_PACKAGE + ".domain..";
+
+    private static final JavaClasses APPLICATION_CLASSES = new ClassFileImporter()
+            .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+            .importPackages(BASE_PACKAGE);
 
     @Test
     void layeredArchitectureIsRespected() {
-        // TODO: define the Controllers, Services, Repositories, and Domain layers.
-        // TODO: restrict dependencies to the intended direction and prevent access to Controllers.
-        // TODO: run the rule against applicationClasses().
+        layeredArchitecture()
+                .consideringOnlyDependenciesInLayers()
+                .layer("Controllers").definedBy(CONTROLLERS)
+                .layer("Services").definedBy(SERVICES)
+                .layer("Repositories").definedBy(REPOSITORIES)
+                .layer("Domain").definedBy(DOMAIN)
+                .whereLayer("Controllers").mayNotBeAccessedByAnyLayer()
+                .whereLayer("Services").mayOnlyBeAccessedByLayers("Controllers")
+                .whereLayer("Repositories").mayOnlyBeAccessedByLayers("Services")
+                .whereLayer("Domain").mayOnlyBeAccessedByLayers("Controllers", "Services", "Repositories")
+                .check(APPLICATION_CLASSES);
     }
 
     @Test
     void repositoryClassesHaveConsistentNames() {
-        // TODO: classes in ..repository.. must have names ending with Repository.
+        classes().that().resideInAPackage(REPOSITORIES)
+                .should().haveSimpleNameEndingWith("Repository")
+                .check(APPLICATION_CLASSES);
     }
 
     @Test
     void mvcControllersLiveInTheControllerPackage() {
-        // TODO: classes annotated with @Controller or @RestController must reside in ..web.controller..
+        classes().that().areAnnotatedWith(Controller.class)
+                .or().areAnnotatedWith(RestController.class)
+                .should().resideInAPackage(CONTROLLERS)
+                .check(APPLICATION_CLASSES);
     }
 
     @Test
     void servicesDoNotUseFieldInjection() {
-        // TODO: no field declared in ..service.. may be annotated with @Autowired.
+        noFields().that().areDeclaredInClassesThat().resideInAPackage(SERVICES)
+                .should().beAnnotatedWith(Autowired.class)
+                .check(APPLICATION_CLASSES);
     }
-
-    // Add more tests if needed
 }
