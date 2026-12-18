@@ -6,6 +6,13 @@ function expectPage(path) {
 }
 
 describe('ScreenLog main user journey', () => {
+    it('serves the total count from the catalog metrics endpoint', () => {
+        cy.request('/api/internal/catalog-size').should(({ status, body }) => {
+            expect(status).to.equal(200);
+            expect(body).to.equal(14);
+        });
+    });
+
     it('registers, logs in, searches, views details, and saves a watch status', () => {
         const name = 'ScreenLog Viewer';
         const email = `viewer-${crypto.randomUUID()}@example.com`;
@@ -51,10 +58,21 @@ describe('ScreenLog main user journey', () => {
         cy.get(arrivalCard).find('[data-cy="details-button"]').click();
         cy.wait('@arrivalDetails').its('response').should(({ statusCode, body }) => {
             expect(statusCode).to.equal(200);
-            expect(body).to.include({ id: 'arrival', title: 'Arrival', releaseYear: 2016, synopsis });
+            expect(body).to.include({
+                id: 'arrival',
+                title: 'Arrival',
+                contentType: 'Movie',
+                genre: 'Sci-Fi',
+                releaseYear: 2016,
+                runtimeMinutes: 116,
+                rating: 7.9,
+                creator: 'Denis Villeneuve',
+                synopsis
+            });
         });
         cy.get('[data-cy="details-dialog"]').should('be.visible').within(() => {
             cy.get('[data-cy="dialog-title"]').should('have.text', 'Arrival');
+            cy.get('[data-cy="dialog-meta"]').should('have.text', 'Movie · Sci-Fi · 2016 · 116 min · ★ 7.9');
             cy.get('[data-cy="dialog-synopsis"]').should('have.text', synopsis);
             cy.get('[data-cy="dialog-creator"]').should('contain.text', 'Denis Villeneuve');
             cy.get('[data-cy="dialog-close"]').click();
