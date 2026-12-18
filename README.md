@@ -1,16 +1,23 @@
-# ScreenLog — Software Testing Assignment Codebase
+# ScreenLog — Software Testing, Assignment 5
 
-ScreenLog is a starter codebase for a software-testing assignment. It is a small movie and TV show watchlist application.
+ScreenLog is a small movie and TV show watchlist application. This submission
+adds architecture tests, fixes the violations found in the starter, and tests
+the JavaScript helpers, the standalone React login form, and the full watchlist
+journey. The [course starter](https://github.com/UT-SWT/F05-CA5) was imported from
+revision `fb957343b6db686b6d8e7efb6fbe363c5a6a6c19`.
 
 The main application is a **single Spring Boot project**: Spring MVC handles HTTP requests, Thymeleaf renders the HTML pages, and browser-side JavaScript supports client-side behavior. A standalone React login form is included only as a fixture for React Testing Library and Snapshot Testing; it is not part of the actual page flow.
 
 All application data is stored in Java collections in memory. There is **no database, JPA, Docker, or external movie API dependency**. Users and watchlist entries disappear when the application is restarted.
 
+- [Final report in Persian](report.pdf)
+- [Persian guide for the oral review](docs/ORAL_DEFENSE.fa.md)
+
 ## Requirements
 
 - JDK 21 or newer
 - Node.js 22 or newer and npm (needed for Jest, React Testing Library, and Cypress)
-- Internet access for the first Maven build and `npm install`, so dependencies can be downloaded
+- Internet access for the first Maven build and `npm ci`, so dependencies can be downloaded
 - A modern browser for manually inspecting the application; Cypress uses its bundled Electron browser by default
 
 Maven Wrapper scripts are included; a separate Maven installation is not required.
@@ -47,22 +54,24 @@ Run the architecture tests from the project root:
 ./mvnw test
 ```
 
-The architecture test starter file is located at:
+The four ArchUnit rules are defined in:
 
 ```text
 src/test/java/com/example/screenlog/architecture/ArchitectureTest.java
 ```
 
-Complete the TODO sections to implement the required architecture rules using ArchUnit. After implementing the rules, remove the `@Disabled` annotation from the test class.
-
-The assignment focuses on architecture testing in Java. Java service unit tests are not required.
+The tests enforce layer dependencies, repository names, controller package
+placement, and constructor injection in services. To reproduce the four
+original failures, run the same command on commit `05d1460` in a separate
+checkout. Commit `8d4788b` fixes the four violations. Maven writes the test
+results to `target/surefire-reports/`.
 
 ## JavaScript and React tests
 
 Install dependencies once from the project root:
 
 ```bash
-npm install
+npm ci
 ```
 
 Run all Jest tests:
@@ -83,9 +92,11 @@ Run React Testing Library and Snapshot tests:
 npm run test:react
 ```
 
-JavaScript test starter files are under `js-tests/`. Jest `test.todo()` entries are placeholders, not completed tests. For Snapshot Testing, write the test and generate the initial snapshot through Jest; do not copy a pre-generated snapshot from another source.
-
-The React component under test is `js/react/LoginForm.jsx`.
+The validation tests check complete, partial, and invalid form data. The API
+tests inject a Jest mock for `fetch` and check request details and failure
+handling. The React tests interact with `js/react/LoginForm.jsx` by label and
+role. Jest generated and compares the
+[stored snapshot](js-tests/react/__snapshots__/LoginForm.snapshot.test.jsx.snap).
 
 ## Cypress E2E test
 
@@ -103,7 +114,23 @@ To open Cypress interactively:
 npm run test:e2e:open
 ```
 
-Cypress expects the application at `http://localhost:8080`. The E2E starter spec is `cypress/e2e/screenlog.cy.js`; implement the TODO scenario there. Keep `cypress/support/e2e.js` in place because Cypress loads it before the specs.
+Cypress expects the application at `http://localhost:8080`. The
+[E2E spec](cypress/e2e/screenlog.cy.js) uses a fresh account, observes the real
+title API response, and verifies that the `COMPLETED` status survives a page
+reload.
+
+If Cypress reports `bad option: --smoke-test` and your shell sets
+`ELECTRON_RUN_AS_NODE`, unset that variable in the shell before starting Cypress.
+
+## Verified results
+
+| Suite | Passing |
+| --- | ---: |
+| JUnit 5 / ArchUnit | 4 |
+| Jest unit tests | 32 |
+| React Testing Library | 5 |
+| Jest snapshot | 1 |
+| Cypress against Spring Boot | 1 |
 
 ## Application workflow
 
@@ -134,14 +161,14 @@ js/react/
   LoginForm.jsx       Standalone React component for testing practice
 
 js-tests/
-  unit/               Jest unit-test starter files
-  react/              React component and Snapshot test starter files
+  unit/               Jest unit tests
+  react/              React component tests and generated snapshot
 
 cypress/
-  e2e/                Cypress E2E starter spec
-  support/            Cypress support file (keep this directory/file)
+  e2e/                Browser journey against the running application
+  support/            Cypress support file
 
-src/test/java/        JUnit and ArchUnit starter files
+src/test/java/        JUnit and ArchUnit tests
 ```
 
 ## Notes
